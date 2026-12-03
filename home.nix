@@ -769,6 +769,13 @@ in {
       ForwardAgent = true;
       IdentityFile = "/home/${username}/.ssh/id_ed25519";
     };
+
+    # Prod and the odooN test boxes refuse a 7th new ssh connection within 30 s
+    # (ufw limit 22/tcp); every ssh call to a host shares one connection instead.
+    "*_kepi *_kepi_root" = {
+      ControlMaster = "auto";
+      ControlPersist = "10m";
+    };
   };
 
   programs.foot = {
