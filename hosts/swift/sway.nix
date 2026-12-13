@@ -1,6 +1,7 @@
 { pkgs, ... }: {
   programs.sway = {
     enable = true;
+    xwayland.enable = false;
     wrapperFeatures.gtk = true;
     extraSessionCommands = ''
       export XDG_CURRENT_DESKTOP=sway

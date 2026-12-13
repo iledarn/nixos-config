@@ -202,7 +202,7 @@ in {
       openvpn
       awscli2
       s3fs
-      obs-studio
+      # obs-studio
       kooha # simple GNOME screen recorder (region/window, GIF/MP4, audio); lighter than OBS for quick clips
       nil
       luajitPackages.lua-lsp
@@ -218,7 +218,7 @@ in {
       libtool
       gcc
       slack
-      obsidian
+      # obsidian
       insomnia
       age
       uv
@@ -249,7 +249,7 @@ in {
       claudeWithGitHub
       ghWithToken
       gdfuseWithPort
-      kb.packages.${pkgs.stdenv.hostPlatform.system}.default
+      #kb.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
 
   programs.mpv = {

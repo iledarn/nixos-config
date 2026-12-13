@@ -1,5 +1,6 @@
 { pkgs, ... }: {
   # The existing dconf.nix remains imported by home.nix.
+  wayland.windowManager.sway.xwayland = false;
   xdg.configFile."sway/config".text = ''
     set $mod Mod4
     font pango:monospace 10
