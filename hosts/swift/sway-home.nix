@@ -17,6 +17,8 @@
 
     exec ${pkgs.dbus}/bin/dbus-update-activation-environment --systemd WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
     exec mako
+    # Secret Service provider (Settings > Secret Service Integration).
+    exec keepassxc --minimized
     exec ${pkgs.swayidle}/bin/swayidle -w timeout 300 '${pkgs.swaylock}/bin/swaylock -f -c 241f31' before-sleep '${pkgs.swaylock}/bin/swaylock -f -c 241f31' lock '${pkgs.swaylock}/bin/swaylock -f -c 241f31'
 
     bindsym $mod+Return exec foot

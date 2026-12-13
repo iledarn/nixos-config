@@ -24,6 +24,10 @@
     ];
   };
   programs.dconf.enable = true;
+  # KeePassXC is the Secret Service (org.freedesktop.secrets) here. The
+  # claude-desktop module turns gnome-keyring on with mkDefault; without a
+  # PAM-unlocked login keyring it only pops "Unlock Login Keyring" prompts.
+  services.gnome.gnome-keyring.enable = false;
   security.polkit.enable = true;
   nix.settings = {
     max-jobs = 1;
