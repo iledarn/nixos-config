@@ -2,28 +2,19 @@
   description = "NixOS configuration";
 
   inputs = {
-    nixpkgs-26-05.url = "github:NixOS/nixpkgs/nixos-26.05";
-    # MySQL only: 26.05 dropped mysql80 (EOL 2026-04-30). Pinned to the same
-    # rev the dell_p171g branch uses so both machines run identical MySQL 8.0.
-    nixpkgs-25-11.url = "github:NixOS/nixpkgs/nixos-25.11";
+    nixpkgs-26-11.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     codex-cli-nix.url = "github:sadjow/codex-cli-nix";
     claude-code-nix.url = "github:sadjow/claude-code-nix";
-    # Neo4j-backed notes/todo store + Claude Code plugin used in kaertech-odoo-16.
-    # No nixpkgs.follows: it pins its own python314 and neo4j.
-    kb.url = "github:okolovmark/kb";
-    # Official Claude Desktop Linux .deb from Anthropic's signed apt repo.
-    # No nixpkgs.follows, so builds come from danielbodart.cachix.org.
     claude-desktop.url = "github:danielbodart/claude-desktop";
-    home-manager-26-05 = {
-      url = "github:nix-community/home-manager/release-26.05";
-      inputs.nixpkgs.follows = "nixpkgs-26-05";
+    home-manager-26-11 = {
+      url = "github:nix-community/home-manager/release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs-26-11";
     };
     nix-flatpak.url = "github:gmodena/nix-flatpak";
-    hyprland.url = "github:hyprwm/Hyprland";
     sops-nix = {
       url = "github:Mic92/sops-nix";
-      inputs.nixpkgs.follows = "nixpkgs-26-05";
+      inputs.nixpkgs.follows = "nixpkgs-26-11";
     };
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake";
@@ -33,12 +24,11 @@
 
   outputs = inputs @ {
     self,
-    nixpkgs-26-05,
-    nixpkgs-25-11,
+    nixpkgs-26-11,
     nixpkgs-unstable,
     codex-cli-nix,
     claude-code-nix,
-    home-manager-26-05,
+    home-manager-26-11,
     nix-flatpak,
     sops-nix,
     ...
@@ -50,11 +40,6 @@
       pkgsUnstable = import nixpkgs-unstable {
         inherit system;
         config.allowUnfree = true; # needed for kiro
-      };
-
-      # MySQL 8.0 pkgs set (only for services.mysql)
-      pkgsMysql = import nixpkgs-25-11 {
-        inherit system;
       };
 
       codexCliNix = codex-cli-nix;
@@ -70,8 +55,7 @@
         nixpkgsInput.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = {
-            inherit hostname username pkgsUnstable pkgsMysql codexCliNix claudeCodeNix;
-            inherit (inputs) kb;
+            inherit hostname username pkgsUnstable codexCliNix claudeCodeNix;
           };
           modules = [
             ./common-configuration.nix
@@ -85,22 +69,22 @@
               home-manager.backupFileExtension = "bak";
               home-manager.users.${username} = import ./home.nix;
               home-manager.extraSpecialArgs = {
-                inherit username stateVersion pkgsUnstable codexCliNix claudeCodeNix; # This makes username available in home.nix
-                inherit (inputs) sops-nix zen-browser kb;
+                inherit hostname username stateVersion pkgsUnstable codexCliNix claudeCodeNix; # This makes username available in home.nix
+                inherit (inputs) sops-nix zen-browser;
               };
             }
           ];
         };
     in {
-      lat5531 = mkSystem {
-        hostname = "lat5531";
+      swift = mkSystem {
+        hostname = "swift";
         username = "ildar";
-        nixpkgsInput = nixpkgs-26-05;
-        homeManagerInput = home-manager-26-05;
-        stateVersion = "26.05";
+        nixpkgsInput = nixpkgs-26-11;
+        homeManagerInput = home-manager-26-11;
+        stateVersion = "26.11";
       };
     };
 
-    formatter.x86_64-linux = nixpkgs-26-05.legacyPackages.x86_64-linux.alejandra;
+    formatter.x86_64-linux = nixpkgs-26-11.legacyPackages.x86_64-linux.alejandra;
   };
 }

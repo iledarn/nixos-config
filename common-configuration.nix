@@ -7,17 +7,12 @@
   lib,
   hostname,
   username,
-  kb,
   ...
 }: {
   imports = [
     # Include the results of the hardware scan.
     ./hosts/${hostname}/hardware-configuration.nix
-  ];
-
-  # kb's Claude Code plugin at a username-independent path, so the shared
-  # ~/.claude/settings.json (CLAUDE_CODE_PLUGIN_DIRS) works for every user/host.
-  environment.etc."claude/kb-plugin".source = "${kb.packages.${pkgs.stdenv.hostPlatform.system}.default}/share/kb/claude-plugin";
+  ] ++ lib.optional (hostname == "swift") ./hosts/swift/sway.nix;
 
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
@@ -26,13 +21,6 @@
   # boot.initrd.luks.devices."luks-4608edec-17fe-4266-acd3-ea1acb4a1a60".device = "/dev/disk/by-uuid/4608edec-17fe-4266-acd3-ea1acb4a1a60";
   networking.hostName = hostname; # Define your hostname.
   networking.extraHosts = ''
-    127.0.0.1 doodba12
-    127.0.0.1 doodba13
-    127.0.0.1 doodba14
-    127.0.0.1 doodba15
-    127.0.0.1 doodba16
-    127.0.0.1 doodba17
-    139.162.11.95 usdtest12.kaertech.com
   '';
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
 
@@ -82,13 +70,13 @@
   };
 
   # Enable the X11 windowing system.
-  services.xserver.enable = true;
+  services.xserver.enable = hostname != "swift";
 
   # Enable the GNOME Desktop Environment.
-  services.displayManager.gdm.enable = true;
-  services.desktopManager.gnome.enable = true;
+  services.displayManager.gdm.enable = hostname != "swift";
+  services.desktopManager.gnome.enable = hostname != "swift";
 
-  services.udev.packages = with pkgs; [gnome-settings-daemon];
+  services.udev.packages = lib.optionals (hostname != "swift") [pkgs.gnome-settings-daemon];
 
   # Never sleep, so Claude Desktop Remote Control stays reachable: closing the
   # lid only locks the screen, and suspend/hibernate are refused outright
@@ -122,7 +110,7 @@
 
   xdg.portal = {
     enable = true;
-    extraPortals = [pkgs.xdg-desktop-portal-gnome];
+    extraPortals = lib.optionals (hostname != "swift") [pkgs.xdg-desktop-portal-gnome];
   };
 
   # Configure keymap in X11
@@ -179,99 +167,6 @@
     #media-session.enable = true;
   };
 
-  # Enable touchpad support (enabled default in most desktopManager).
-  # services.xserver.libinput.enable = true;
-
-  services.postgresql = {
-    enable = true;
-    package = pkgs.postgresql_15;
-    extensions = ps: with ps; [pgvector];
-    enableTCPIP = true; # if you need TCP/IP connections
-    authentication = pkgs.lib.mkForce ''
-      # Configuration for authentication
-      local all all trust
-      host  all all 127.0.0.1/32 md5
-      host  all all localhost md5
-      host  all all 172.18.0.1/16 md5
-      host  all all 172.20.0.1/16 md5
-    '';
-    # Optional: Initialize with some databases/roles
-    initialScript = pkgs.writeText "backend-initScript" ''
-      CREATE USER odoo WITH PASSWORD 'mypassword' CREATEDB;
-    '';
-  };
-
-  # Native MySQL for local KMS (Kaertech Monitoring System) dev — the non-Docker
-  # restore target used by the nixkms Django envs. Mirrors services.postgresql
-  # above. NO credentials live here. Admin is `root@localhost`, which MySQL
-  # leaves passwordless over the world-readable unix socket (and which has
-  # WITH GRANT OPTION) — that's what bootstraps the app user. The app/restore
-  # user `kt_admin` and its password are created OUTSIDE nix (so the secret never
-  # enters the world-readable nix store) and live only in ~/.my.cnf — the
-  # ~/.pgpass analog. Bootstrap kt_admin with the restore-dev-db-kms skill's
-  # scripts/bootstrap-native-mysql.sh after the first `nixos-rebuild`.
-  services.mysql = {
-    enable = true;
-    package = pkgs.mysql84; # same major as KTS/KMS prod (CT 210 / CT 122, Ubuntu 26.04)
-    settings.mysqld = {
-      bind-address = "127.0.0.1"; # TCP on 3306 (matches Docker db + nixkms DB_PORT)
-      character-set-server = "latin1";
-      collation-server = "latin1_swedish_ci";
-      restrict_fk_on_non_standard_key = "OFF";
-    };
-  };
-
-  # Native Redis for local KMS dev — the cache/broker backend the nixkms Django
-  # envs expect alongside MySQL. Mirrors services.mysql above. No credentials:
-  # loopback only, no password (dev). The empty-name "" is the default instance,
-  # which runs as redis.service.
-  services.redis.servers."" = {
-    enable = true;
-    bind = "127.0.0.1"; # loopback only
-    port = 6379; # TCP on 6379 (matches Docker redis + nixkms REDIS_PORT)
-  };
-
-  # Local-only nginx for the KTS v2 SPA (~/KAERTECH/kaertechKTSv2). Mirrors the
-  # repo's nginx/nginx.conf: serve the prebuilt client, proxy /api to the Express
-  # server and strip the /api prefix. The prefix strip is the trailing slash on
-  # proxyPass (location /api/ + upstream ".../" = nginx's own rewrite), which is
-  # the idiomatic equivalent of the repo's `rewrite ^/api/(.*)$ /$1 break`.
-  #
-  # Workers run as ildar because the document root lives under /home/ildar, which
-  # is mode 0700 — the default `nginx` user cannot traverse it. Acceptable here
-  # only because this vhost listens on loopback and serves a dev checkout; do not
-  # copy this onto a shared or internet-facing host.
-  services.nginx = {
-    enable = true;
-    user = "ildar";
-    group = "users";
-    recommendedProxySettings = true;
-    recommendedGzipSettings = true;
-    virtualHosts."kts-local" = {
-      listen = [
-        {
-          addr = "127.0.0.1";
-          port = 8080;
-        }
-      ];
-      root = "/home/ildar/KAERTECH/kaertechKTSv2/client-build";
-      locations."/" = {
-        tryFiles = "$uri /index.html"; # SPA fallback for react-router paths
-      };
-      locations."/api/" = {
-        proxyPass = "http://127.0.0.1:5000/";
-      };
-    };
-  };
-
-  # The NixOS nginx unit ships ProtectHome=yes, which makes /home appear EMPTY to
-  # the service — so the document root above is unreachable no matter which user
-  # the workers run as (the user=ildar setting is still needed on top of this, for
-  # the 0700 traversal). nginx only ever reads the bundle, so read-only is enough.
-  systemd.services.nginx.serviceConfig.ProtectHome = "read-only";
-
-  virtualisation.docker.enable = true;
-
   # Garbage collection can be automated
   nix.gc = {
     automatic = true;
@@ -289,7 +184,6 @@
     ];
     packages = with pkgs; [
       firefox
-      #  thunderbird
     ];
   };
 
@@ -299,10 +193,7 @@
   # List packages installed in system profile. To search, run:
   # $ nix search wget
   environment.systemPackages = with pkgs; [
-    vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
-    gnome-tweaks
     adwaita-icon-theme
-    gnomeExtensions.appindicator
     wget
     unzip
     nmap
@@ -316,7 +207,7 @@
     # profile: Claude Desktop 5.x narrows PATH to system dirs, and gio skips desktop
     # entries whose Exec isn't on PATH, so its links fell back to GNOME Web.
     config.home-manager.users.${username}.programs.zen-browser.finalPackage
-  ];
+  ] ++ lib.optionals (hostname != "swift") [gnome-tweaks gnomeExtensions.appindicator];
 
   # Point non-nixpkgs interpreters (uv/python-build-standalone, used by uvx-launched
   # MCP servers, etc.) at the system CA bundle. Their compiled-in default cafile path
@@ -326,27 +217,6 @@
 
   environment.sessionVariables = {
     NIXOS_OZONE_WL = "1";
-  };
-
-  specialisation.hyprland.configuration = {
-    # Hyprland session via greetd (Wayland-native DM).
-    services.xserver.enable = lib.mkForce false;
-    services.displayManager.gdm.enable = lib.mkForce false;
-    services.desktopManager.gnome.enable = lib.mkForce false;
-
-    programs.hyprland.enable = true;
-    xdg.portal = {
-      enable = true;
-      extraPortals = [pkgs.xdg-desktop-portal-hyprland];
-    };
-
-    services.greetd = {
-      enable = true;
-      settings.default_session = {
-        command = "${pkgs.hyprland}/bin/Hyprland";
-        user = "${username}";
-      };
-    };
   };
 
   system.activationScripts.playwrightChrome = ''
@@ -401,50 +271,6 @@
     openFirewall = true;
   };
 
-  # Face unlock (Howdy) with the Latitude 5531 IR camera, for polkit prompts only:
-  # KeePassXC Quick Unlock and graphical admin prompts. Login, the lock screen,
-  # sudo and pkexec keep the password. Howdy can be fooled by a good printed photo.
-  # On a fresh install the emitter setup comes from hosts/lat5531/ir-emitter (below); the
-  # face still has to be enrolled by hand (`sudo howdy add`), and is kept out of git.
-  services.linux-enable-ir-emitter.enable = true; # device defaults to video2, the IR node
-  # What `sudo linux-enable-ir-emitter configure` saved on 2026-11-18, put back into its
-  # state directory when missing; a setup already there is never overwritten.
-  systemd.tmpfiles.rules = let
-    setup = ./hosts/lat5531/ir-emitter;
-    name = "pci-0000:00:14.0-usb-0:6:1.2-video-index0";
-  in [
-    "d /var/lib/linux-enable-ir-emitter 0755 root root -"
-    "C \"/var/lib/linux-enable-ir-emitter/${name}\" 0644 root root - ${setup}/${name}"
-    "C \"/var/lib/linux-enable-ir-emitter/${name}.ini\" 0644 root root - ${setup}/${name}.ini"
-  ];
-  services.howdy = {
-    enable = true;
-    settings.video.device_path = "/dev/v4l/by-path/pci-0000:00:14.0-usb-0:6:1.2-video-index0";
-  };
-  # services.howdy turns Howdy on for every PAM service as "required" (face AND
-  # password); switch it off globally and make it an alternative to the password
-  # for polkit only.
-  security.pam.howdy.enable = false;
-  security.pam.services.polkit-1.howdy = {
-    enable = true;
-    control = "sufficient";
-  };
-  # polkit 127 runs PAM in the sandboxed polkit-agent-helper@ unit (PrivateDevices,
-  # DevicePolicy=strict), where Howdy finds no camera; let it reach V4L devices.
-  systemd.services."polkit-agent-helper@".serviceConfig = {
-    PrivateDevices = false;
-    DeviceAllow = ["char-video4linux rw"];
-  };
-  # polkit can't tell PAM which action is being approved, so face would also be
-  # enough for `pkexec <cmd>` as root. Refuse pkexec outright; sudo stays.
-  security.polkit.extraConfig = ''
-    polkit.addRule(function(action, subject) {
-      if (action.id == "org.freedesktop.policykit.exec") {
-        return polkit.Result.NO;
-      }
-    });
-  '';
-
   # Open ports in the firewall.
   # networking.firewall.allowedTCPPorts = [ ... ];
   # networking.firewall.allowedUDPPorts = [ ... ];
@@ -475,22 +301,10 @@
     }
   ];
 
-  # fstrim.timer is enabled by default, but discards only reach the NVMe if the
-  # LUKS layer passes them through. lat5531-specific device UUID.
-  boot.initrd.luks.devices."luks-7c78c455-b342-4f1e-9581-d450e15e00f9".allowDiscards = true;
-
   programs.nix-ld = {
     enable = true;
     package = pkgs.nix-ld;
   };
-
-  #sops = {
-  #  defaultSopsFile = ./sops/secrets.yaml;
-  #  secrets.openai_api_key = {
-  #    owner = "${username}";
-  #  };
-  #  age.keyFile = "/home/${username}/.config/sops/age/keys.txt";
-  #};
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions
@@ -498,5 +312,5 @@
   # this value at the release version of the first install of this system.
   # Before changing this value read the documentation for this option
   # (e.g. man configuration.nix or on https://nixos.org/nixos/options.html).
-  system.stateVersion = "26.05"; # Did you read the comment?
+  system.stateVersion = "26.11"; # Did you read the comment?
 }

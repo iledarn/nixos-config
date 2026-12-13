@@ -5,17 +5,16 @@
   codexCliNix,
   claudeCodeNix,
   username,
+  hostname,
   stateVersion,
   sops-nix,
   zen-browser,
-  kb,
   lib,
   ...
 }: let
   # Wrapper to expose MCP tokens only for Codex invocations
   codexWithMcpTokens = pkgs.writeShellScriptBin "codex" ''
     export GITHUB_PAT="$(cat ${config.sops.secrets.github_pat.path})"
-    export CONTEXT7="$(cat ${config.sops.secrets.context7_api_key.path})"
     exec ${codexCliNix.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/codex "$@"
   '';
   # Wrapper to expose GitHub token only for Claude Code invocations
@@ -26,17 +25,6 @@
     export CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN=1
     exec ${claudeCodeNix.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/claude --mcp-config "$HOME/.config/claude/mcp.json" "$@"
   '';
-  # kaertech-odoo-16 expects entire 0.11.5; nixpkgs-unstable has 0.11.3
-  entire = pkgsUnstable.entire.overrideAttrs (finalAttrs: old: {
-    version = "0.11.5";
-    src = pkgsUnstable.fetchFromGitHub {
-      owner = "entireio";
-      repo = "cli";
-      tag = "v${finalAttrs.version}";
-      hash = "sha256-MpTJt9HyEWkPGZIBST+iop0iCHHfy/4Hw3T5TmwB6Yo=";
-    };
-    vendorHash = "sha256-SgjJ2+eXUzN5YAafVII7Lgj9i2s1JDRBLanNNvhP0gA=";
-  });
   # Wrapper to expose GitHub token for gh CLI
   ghWithToken = pkgs.writeShellScriptBin "gh" ''
     export GH_TOKEN="$(cat ${config.sops.secrets.github_pat.path})"
@@ -178,7 +166,7 @@ in {
     ./neovim.nix
     sops-nix.homeManagerModules.sops
     zen-browser.homeModules.default
-  ];
+  ] ++ lib.optional (hostname == "swift") ./hosts/swift/sway-home.nix;
 
   home.packages = with pkgs;
     [
@@ -187,7 +175,6 @@ in {
       inetutils
       httpie
       tmux
-      # telegram-desktop
       htop
       ncdu
       bleachbit
@@ -215,11 +202,6 @@ in {
       openvpn
       awscli2
       s3fs
-      gnomeExtensions.caffeine
-      gnomeExtensions.tiling-assistant
-      gnomeExtensions.clipboard-indicator
-      gnomeExtensions.workspace-indicator
-      gnomeExtensions.system-monitor
       obs-studio
       kooha # simple GNOME screen recorder (region/window, GIF/MP4, audio); lighter than OBS for quick clips
       nil
@@ -254,6 +236,13 @@ in {
       linuxPackages.cpupower
       pkgsUnstable.supabase-cli
       entire # AI-session recorder wired into kaertech-odoo-16 hooks; pinned above
+    ]
+    ++ lib.optionals (hostname != "swift") [
+      gnomeExtensions.caffeine
+      gnomeExtensions.tiling-assistant
+      gnomeExtensions.clipboard-indicator
+      gnomeExtensions.workspace-indicator
+      gnomeExtensions.system-monitor
     ]
     ++ [
       codexWithMcpTokens
@@ -295,7 +284,7 @@ in {
       enable = true;
       defaultApplications = {
         # setAsDefaultBrowser also claims these; keep their previous handlers.
-        "text/plain" = "org.gnome.TextEditor.desktop";
+        "text/plain" = if hostname == "swift" then "org.gnome.gedit.desktop" else "org.gnome.TextEditor.desktop";
         "x-scheme-handler/mailto" = "emacs-mail.desktop";
         # Login callbacks of Claude Desktop and Claude Code.
         "x-scheme-handler/claude" = "com.anthropic.Claude.desktop";
@@ -787,19 +776,6 @@ in {
       };
     };
   };
-
-  # aichat: terminal LLM chat client pointed at the Lenovo PGX vLLM endpoint (KAI-1).
-  # Managed declaratively (read-only symlink); roles/sessions still write to ~/.config/aichat/.
-  home.file.".config/aichat/config.yaml".text = ''
-    model: pgx:nvidia/nemotron-3-super
-    clients:
-    - type: openai-compatible
-      name: pgx
-      api_base: http://192.168.20.199:8000/v1
-      api_key: dummy
-      models:
-      - name: nvidia/nemotron-3-super
-  '';
 
   # Flameshot launcher for the GNOME custom shortcut (Shift+Alt+P, see dconf.nix).
   # GNOME's media-keys spawns the command without a shell, so the pipe below needs
