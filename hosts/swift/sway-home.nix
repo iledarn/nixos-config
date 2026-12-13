@@ -1,4 +1,4 @@
-{ pkgs, ... }: {
+{pkgs, ...}: {
   # The existing dconf.nix remains imported by home.nix.
   xdg.configFile."sway/config".text = ''
     set $mod Mod4

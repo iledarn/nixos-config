@@ -162,12 +162,14 @@ in {
     };
   };
 
-  imports = [
-    ./dconf.nix
-    ./neovim.nix
-    sops-nix.homeManagerModules.sops
-    zen-browser.homeModules.default
-  ] ++ lib.optional (hostname == "swift") ./hosts/swift/sway-home.nix;
+  imports =
+    [
+      ./dconf.nix
+      ./neovim.nix
+      sops-nix.homeManagerModules.sops
+      zen-browser.homeModules.default
+    ]
+    ++ lib.optional (hostname == "swift") ./hosts/swift/sway-home.nix;
 
   home.packages = with pkgs;
     [
@@ -285,7 +287,10 @@ in {
       enable = true;
       defaultApplications = {
         # setAsDefaultBrowser also claims these; keep their previous handlers.
-        "text/plain" = if hostname == "swift" then "org.gnome.gedit.desktop" else "org.gnome.TextEditor.desktop";
+        "text/plain" =
+          if hostname == "swift"
+          then "org.gnome.gedit.desktop"
+          else "org.gnome.TextEditor.desktop";
         "x-scheme-handler/mailto" = "emacs-mail.desktop";
         # Login callbacks of Claude Desktop and Claude Code.
         "x-scheme-handler/claude" = "com.anthropic.Claude.desktop";
