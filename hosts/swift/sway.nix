@@ -16,7 +16,7 @@
       grim
       slurp
       wl-clipboard
-      xfce.thunar
+      thunar
       mako
       i3status
       brightnessctl

@@ -15,6 +15,7 @@
   # Wrapper to expose MCP tokens only for Codex invocations
   codexWithMcpTokens = pkgs.writeShellScriptBin "codex" ''
     export GITHUB_PAT="$(cat ${config.sops.secrets.github_pat.path})"
+    export CONTEXT7="$(cat ${config.sops.secrets.context7_api_key.path})"
     exec ${codexCliNix.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/codex "$@"
   '';
   # Wrapper to expose GitHub token only for Claude Code invocations
@@ -235,7 +236,7 @@ in {
       btop
       linuxPackages.cpupower
       pkgsUnstable.supabase-cli
-      entire # AI-session recorder wired into kaertech-odoo-16 hooks; pinned above
+      entire # AI-session recorder wired into kaertech-odoo-16 hooks (nixpkgs version)
     ]
     ++ lib.optionals (hostname != "swift") [
       gnomeExtensions.caffeine

@@ -178,7 +178,7 @@
   users.users.${username} = {
     isNormalUser = true;
     description = username;
-    extraGroups = ["networkmanager" "wheel" "docker"];
+    extraGroups = ["networkmanager" "wheel"]; # docker dropped with virtualisation.docker
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKhxNwOPv2XsxKzlY9WAwjxLaraFxu83Aam87ZOiFDWZ iledarnp@gmail.com"
     ];
@@ -293,7 +293,8 @@
   boot.kernel.sysctl."vm.swappiness" = 180;
 
   # Disk swapfile as an OOM backstop for runaway Odoo/DB restores. Lives on the
-  # LUKS-encrypted ext4 root, so it inherits full-disk encryption.
+  # ext4 root, which on swift is NOT encrypted (no LUKS), so swapped-out
+  # memory (secrets included) lands on disk in the clear.
   swapDevices = [
     {
       device = "/swapfile";

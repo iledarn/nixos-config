@@ -1,6 +1,5 @@
 { pkgs, ... }: {
   # The existing dconf.nix remains imported by home.nix.
-  wayland.windowManager.sway.xwayland = false;
   xdg.configFile."sway/config".text = ''
     set $mod Mod4
     font pango:monospace 10
@@ -16,7 +15,7 @@
       tap enabled
     }
 
-    exec ${pkgs.dbus}/bin/dbus-update-activation-environment --systemd WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE DISPLAY
+    exec ${pkgs.dbus}/bin/dbus-update-activation-environment --systemd WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
     exec mako
     exec ${pkgs.swayidle}/bin/swayidle -w timeout 300 '${pkgs.swaylock}/bin/swaylock -f -c 241f31' before-sleep '${pkgs.swaylock}/bin/swaylock -f -c 241f31' lock '${pkgs.swaylock}/bin/swaylock -f -c 241f31'
 
