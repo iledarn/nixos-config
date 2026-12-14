@@ -24,15 +24,15 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1796612027,
-        "narHash": "sha256-lwJetRLlWJ4HuvtGuBZGr3CcxLSspjtlnUdgSw5PklA=",
-        "owner": "danielbodart",
+        "lastModified": 1797243837,
+        "narHash": "sha256-e8ZBWUtB7UjIYpkH17ecRlGZg+8SXFwBGTx+yGrVMAQ=",
+        "owner": "iledarn",
         "repo": "claude-desktop",
-        "rev": "8734f83ba3d64be61b74bda0fe00d1df883d8f72",
+        "rev": "dda1d1cee74665ab48c934b97eaa9df8f51bb5fa",
         "type": "github"
       },
       "original": {
-        "owner": "danielbodart",
+        "owner": "iledarn",
         "repo": "claude-desktop",
         "type": "github"
       }
@@ -181,11 +181,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1796497007,
-        "narHash": "sha256-OLXAYm7X3o5DT6GcQrD/RzZ5EzR1gPrAja/KVTvVoYI=",
+        "lastModified": 1796961681,
+        "narHash": "sha256-qKfKNbrQdLlr6oLhAnLBy0DauTxLahtUDAolnDLX+2s=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "3c1b4aef12b6d7161428c0a4caf721a9ebc69277",
+        "rev": "d80303f81960ce9fb2a936d5346dc2d84b847b6f",
         "type": "github"
       },
       "original": {

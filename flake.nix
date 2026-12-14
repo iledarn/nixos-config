@@ -6,7 +6,10 @@
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     codex-cli-nix.url = "github:sadjow/codex-cli-nix";
     claude-code-nix.url = "github:sadjow/claude-code-nix";
-    claude-desktop.url = "github:danielbodart/claude-desktop";
+    # Own fork of danielbodart/claude-desktop until its PR #2 is merged.
+    # No nixpkgs.follows, so qemu-cowork and libpipewire come from
+    # danielbodart.cachix.org; the patched .deb is built locally.
+    claude-desktop.url = "github:iledarn/claude-desktop";
     home-manager-26-11 = {
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs-26-11";
