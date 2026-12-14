@@ -190,17 +190,14 @@ in {
       # telegram-desktop
       htop
       ncdu
-      bleachbit
       git
       jq
       yq
       fzf
-      enlightenment.terminology
       wl-clipboard
       docker-compose
       gnupg
       sops
-      mc
       libreoffice
       feh
       dconf2nix
@@ -225,7 +222,6 @@ in {
       nil
       luajitPackages.lua-lsp
       lua-language-server
-      gedit
       # google-drive-ocamlfuse comes from gdfuseWithPort below, not from pkgs --
       # two derivations shipping bin/google-drive-ocamlfuse collide in the profile.
       google-chrome
@@ -235,21 +231,14 @@ in {
       cmake
       libtool
       gcc
-      slack
-      obsidian
-      insomnia
       age
       uv
       copier # Copier project-template renderer (nixodoo-copier-template etc.)
-      icloudpd
       flameshot
-      digikam
       nodejs
       python3 # bare interpreter + stdlib on PATH for tools that call `python3` (use uv/uvx for PyPI pkgs)
       python3Packages.nwdiag # nwdiag/rackdiag/packetdiag — draw network diagrams from text
       aichat # terminal LLM chat client; configured for the PGX vLLM endpoint (see ~/.config/aichat/config.yaml)
-      grim
-      slurp
       btop
       linuxPackages.cpupower
       pkgsUnstable.supabase-cli
@@ -398,6 +387,7 @@ in {
       google_client_secret = {};
       github_pat = {};
       context7_api_key = {};
+      kb_odoo_api_key = {};
     };
   };
 
