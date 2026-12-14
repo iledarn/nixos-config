@@ -26,7 +26,8 @@
     bindsym $mod+e exec thunar
     bindsym $mod+Shift+q kill
     bindsym $mod+Shift+r reload
-    bindsym $mod+Shift+e exit
+    # Power menu: swaynag ships with sway; Esc or the x closes it.
+    bindsym $mod+Shift+e exec swaynag -t warning -m 'Power' -B 'Power off' 'systemctl poweroff' -B 'Reboot' 'systemctl reboot' -B 'Exit Sway' 'swaymsg exit'
     bindsym $mod+l exec swaylock -f -c 241f31
     bindsym $mod+Left focus left
     bindsym $mod+Right focus right
@@ -43,6 +44,11 @@
     bindsym $mod+s layout stacking
     bindsym $mod+w layout tabbed
     bindsym $mod+t layout toggle split
+
+    # Alt+Tab: back to the previous workspace. Super+Tab: cycle windows here.
+    bindsym Mod1+Tab workspace back_and_forth
+    bindsym $mod+Tab focus next
+    bindsym $mod+Shift+Tab focus prev
 
     # Screenshot selection copied directly to clipboard, without Flameshot.
     bindsym --to-code Mod1+Shift+p exec grim -g "$(slurp)" - | wl-copy
