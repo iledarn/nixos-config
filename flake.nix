@@ -20,7 +20,6 @@
       inputs.nixpkgs.follows = "nixpkgs-26-05";
     };
     nix-flatpak.url = "github:gmodena/nix-flatpak";
-    hyprland.url = "github:hyprwm/Hyprland";
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs-26-05";

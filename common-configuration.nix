@@ -25,15 +25,6 @@
 
   # boot.initrd.luks.devices."luks-4608edec-17fe-4266-acd3-ea1acb4a1a60".device = "/dev/disk/by-uuid/4608edec-17fe-4266-acd3-ea1acb4a1a60";
   networking.hostName = hostname; # Define your hostname.
-  networking.extraHosts = ''
-    127.0.0.1 doodba12
-    127.0.0.1 doodba13
-    127.0.0.1 doodba14
-    127.0.0.1 doodba15
-    127.0.0.1 doodba16
-    127.0.0.1 doodba17
-    139.162.11.95 usdtest12.kaertech.com
-  '';
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
 
   # Configure network proxy if necessary
@@ -182,28 +173,9 @@
   # Enable touchpad support (enabled default in most desktopManager).
   # services.xserver.libinput.enable = true;
 
-  services.postgresql = {
-    enable = true;
-    package = pkgs.postgresql_15;
-    extensions = ps: with ps; [pgvector];
-    enableTCPIP = true; # if you need TCP/IP connections
-    authentication = pkgs.lib.mkForce ''
-      # Configuration for authentication
-      local all all trust
-      host  all all 127.0.0.1/32 md5
-      host  all all localhost md5
-      host  all all 172.18.0.1/16 md5
-      host  all all 172.20.0.1/16 md5
-    '';
-    # Optional: Initialize with some databases/roles
-    initialScript = pkgs.writeText "backend-initScript" ''
-      CREATE USER odoo WITH PASSWORD 'mypassword' CREATEDB;
-    '';
-  };
-
   # Native MySQL for local KMS (Kaertech Monitoring System) dev — the non-Docker
-  # restore target used by the nixkms Django envs. Mirrors services.postgresql
-  # above. NO credentials live here. Admin is `root@localhost`, which MySQL
+  # restore target used by the nixkms Django envs. NO credentials live here.
+  # Admin is `root@localhost`, which MySQL
   # leaves passwordless over the world-readable unix socket (and which has
   # WITH GRANT OPTION) — that's what bootstraps the app user. The app/restore
   # user `kt_admin` and its password are created OUTSIDE nix (so the secret never
@@ -287,10 +259,6 @@
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKhxNwOPv2XsxKzlY9WAwjxLaraFxu83Aam87ZOiFDWZ iledarnp@gmail.com"
     ];
-    packages = with pkgs; [
-      firefox
-      #  thunderbird
-    ];
   };
 
   # Allow unfree packages
@@ -326,27 +294,6 @@
 
   environment.sessionVariables = {
     NIXOS_OZONE_WL = "1";
-  };
-
-  specialisation.hyprland.configuration = {
-    # Hyprland session via greetd (Wayland-native DM).
-    services.xserver.enable = lib.mkForce false;
-    services.displayManager.gdm.enable = lib.mkForce false;
-    services.desktopManager.gnome.enable = lib.mkForce false;
-
-    programs.hyprland.enable = true;
-    xdg.portal = {
-      enable = true;
-      extraPortals = [pkgs.xdg-desktop-portal-hyprland];
-    };
-
-    services.greetd = {
-      enable = true;
-      settings.default_session = {
-        command = "${pkgs.hyprland}/bin/Hyprland";
-        user = "${username}";
-      };
-    };
   };
 
   system.activationScripts.playwrightChrome = ''
