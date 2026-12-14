@@ -13,8 +13,10 @@
     # No nixpkgs.follows: it pins its own python314 and neo4j.
     kb.url = "github:okolovmark/kb";
     # Official Claude Desktop Linux .deb from Anthropic's signed apt repo.
-    # No nixpkgs.follows, so builds come from danielbodart.cachix.org.
-    claude-desktop.url = "github:danielbodart/claude-desktop";
+    # Own fork of danielbodart/claude-desktop until its PR #2 is merged.
+    # No nixpkgs.follows, so qemu-cowork and libpipewire come from
+    # danielbodart.cachix.org; the patched .deb is built locally.
+    claude-desktop.url = "github:iledarn/claude-desktop";
     home-manager-26-05 = {
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs-26-05";
