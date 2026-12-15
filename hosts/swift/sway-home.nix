@@ -1,5 +1,10 @@
-{pkgs, ...}: {
+{
+  pkgs,
+  lib,
+  ...
+}: {
   # The existing dconf.nix remains imported by home.nix.
+  programs.ssh.settings."*".AddKeysToAgent = lib.mkForce "yes";
   xdg.configFile."sway/config".text = ''
     set $mod Mod4
     font pango:monospace 10

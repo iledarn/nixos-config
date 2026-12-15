@@ -28,6 +28,10 @@
   # claude-desktop module turns gnome-keyring on with mkDefault; without a
   # PAM-unlocked login keyring it only pops "Unlock Login Keyring" prompts.
   services.gnome.gnome-keyring.enable = false;
+  # gcr-ssh-agent went with gnome-keyring. ssh -A (deploys, test-box refreshes)
+  # needs a local agent to forward: OpenSSH's own, keys added on first use
+  # (AddKeysToAgent in sway-home.nix).
+  programs.ssh.startAgent = true;
   security.polkit.enable = true;
   nix.settings = {
     max-jobs = 1;
