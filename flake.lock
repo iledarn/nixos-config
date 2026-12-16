@@ -143,11 +143,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1797155491,
-        "narHash": "sha256-c89/g2c0Xb8K9VzP5NkFWJEt0BIVT8Zh93+D99Tlc+o=",
+        "lastModified": 1797341675,
+        "narHash": "sha256-TRzaEuUVrtBnb5mXsnDzEsao56gUMQpbQ6Q12k5yaQk=",
         "owner": "okolovmark",
         "repo": "kb",
-        "rev": "f8c8456101029bdeed832ba32fd432b1eebaf090",
+        "rev": "47fdd6d6fcfaa809a4fb059dd8c4593ab3caf96f",
         "type": "github"
       },
       "original": {
