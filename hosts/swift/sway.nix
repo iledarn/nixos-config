@@ -24,6 +24,9 @@
     ];
   };
   programs.dconf.enable = true;
+  # GNOME turned Bluetooth on implicitly; Sway does not. Pair with `bluetui`.
+  hardware.bluetooth.enable = true;
+  environment.systemPackages = [pkgs.bluetui];
   # KeePassXC is the Secret Service (org.freedesktop.secrets) here. The
   # claude-desktop module turns gnome-keyring on with mkDefault; without a
   # PAM-unlocked login keyring it only pops "Unlock Login Keyring" prompts.
