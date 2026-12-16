@@ -14,12 +14,14 @@
   boot.extraModulePackages = [ ];
 
   fileSystems."/" =
-    { device = "/dev/disk/by-uuid/8ce5a390-b2f5-44f5-b377-edaa5f803ce9";
+    { device = "/dev/mapper/cryptroot";
       fsType = "ext4";
     };
 
+  boot.initrd.luks.devices."cryptroot".device = "/dev/disk/by-uuid/2b9a4c58-6ad2-4de1-ba0c-dbf4a02ad7a6";
+
   fileSystems."/boot" =
-    { device = "/dev/disk/by-uuid/D199-7B7B";
+    { device = "/dev/disk/by-uuid/880E-2D92";
       fsType = "vfat";
       options = [ "fmask=0077" "dmask=0077" ];
     };
