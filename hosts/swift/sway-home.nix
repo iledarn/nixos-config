@@ -3,7 +3,31 @@
   lib,
   ...
 }: {
-  # The existing dconf.nix remains imported by home.nix.
+  # GTK apps read these under any desktop.
+  dconf.settings = let
+    fileChooser = {
+      date-format = "regular";
+      location-mode = "path-bar";
+      show-hidden = false;
+      show-size-column = true;
+      show-type-column = true;
+      sort-column = "modified";
+      sort-order = "descending";
+      type-format = "category";
+    };
+  in {
+    "org/gnome/desktop/interface" = {
+      color-scheme = "prefer-light";
+      cursor-size = 32;
+    };
+    "org/gtk/settings/file-chooser" = fileChooser // {sort-directories-first = false;};
+    "org/gtk/gtk4/settings/file-chooser" =
+      fileChooser
+      // {
+        sort-directories-first = true;
+        view-type = "list";
+      };
+  };
   programs.ssh.settings."*".AddKeysToAgent = lib.mkForce "yes";
   xdg.configFile."sway/config".text = ''
     set $mod Mod4
@@ -65,7 +89,7 @@
     bindsym --locked XF86MonBrightnessUp exec brightnessctl set +5%
     bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
 
-    # Workspace aliases and move shortcuts from dconf.nix.
+    # Workspace aliases and move shortcuts.
     bindsym --to-code Ctrl+Mod1+1 workspace number 1
     bindsym --to-code Ctrl+Shift+1 move container to workspace number 1
     bindsym --to-code Ctrl+Mod1+x workspace number 1

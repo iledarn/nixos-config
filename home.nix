@@ -164,96 +164,83 @@ in {
 
   imports =
     [
-      ./dconf.nix
       ./neovim.nix
       sops-nix.homeManagerModules.sops
       zen-browser.homeModules.default
     ]
     ++ lib.optional (hostname == "swift") ./hosts/swift/sway-home.nix;
 
-  home.packages = with pkgs;
-    [
-      nerd-fonts.hack
-      atool
-      inetutils
-      httpie
-      tmux
-      htop
-      ncdu
-      bleachbit
-      git
-      jq
-      yq
-      fzf
-      enlightenment.terminology
-      wl-clipboard
-      docker-compose
-      gnupg
-      sops
-      mc
-      libreoffice
-      feh
-      dconf2nix
-      ripgrep
-      fd
-      gimp
-      gparted
-      ntfs3g
-      nixpkgs-fmt
-      bat
-      tcpdump
-      openvpn
-      awscli2
-      s3fs
-      # obs-studio
-      kooha # simple GNOME screen recorder (region/window, GIF/MP4, audio); lighter than OBS for quick clips
-      nil
-      luajitPackages.lua-lsp
-      lua-language-server
-      gedit
-      # google-drive-ocamlfuse comes from gdfuseWithPort below, not from pkgs --
-      # two derivations shipping bin/google-drive-ocamlfuse collide in the profile.
-      google-chrome
-      fuse
-      jetbrains-mono
-      ubuntu-classic
-      cmake
-      libtool
-      gcc
-      slack
-      # obsidian
-      insomnia
-      age
-      uv
-      copier # Copier project-template renderer (nixodoo-copier-template etc.)
-      icloudpd
-      flameshot
-      digikam
-      nodejs
-      python3 # bare interpreter + stdlib on PATH for tools that call `python3` (use uv/uvx for PyPI pkgs)
-      python3Packages.nwdiag # nwdiag/rackdiag/packetdiag — draw network diagrams from text
-      aichat # terminal LLM chat client; configured for the PGX vLLM endpoint (see ~/.config/aichat/config.yaml)
-      grim
-      slurp
-      btop
-      linuxPackages.cpupower
-      pkgsUnstable.supabase-cli
-      entire # AI-session recorder wired into kaertech-odoo-16 hooks (nixpkgs version)
-    ]
-    ++ lib.optionals (hostname != "swift") [
-      gnomeExtensions.caffeine
-      gnomeExtensions.tiling-assistant
-      gnomeExtensions.clipboard-indicator
-      gnomeExtensions.workspace-indicator
-      gnomeExtensions.system-monitor
-    ]
-    ++ [
-      codexWithMcpTokens
-      claudeWithGitHub
-      ghWithToken
-      gdfuseWithPort
-      #kb.packages.${pkgs.stdenv.hostPlatform.system}.default
-    ];
+  home.packages = with pkgs; [
+    nerd-fonts.hack
+    atool
+    inetutils
+    httpie
+    tmux
+    htop
+    ncdu
+    bleachbit
+    git
+    jq
+    yq
+    fzf
+    enlightenment.terminology
+    wl-clipboard
+    docker-compose
+    gnupg
+    sops
+    mc
+    libreoffice
+    feh
+    ripgrep
+    fd
+    gimp
+    gparted
+    ntfs3g
+    nixpkgs-fmt
+    bat
+    tcpdump
+    openvpn
+    awscli2
+    s3fs
+    # obs-studio
+    kooha # simple GNOME screen recorder (region/window, GIF/MP4, audio); lighter than OBS for quick clips
+    nil
+    luajitPackages.lua-lsp
+    lua-language-server
+    gedit
+    # google-drive-ocamlfuse comes from gdfuseWithPort below, not from pkgs --
+    # two derivations shipping bin/google-drive-ocamlfuse collide in the profile.
+    google-chrome
+    fuse
+    jetbrains-mono
+    ubuntu-classic
+    cmake
+    libtool
+    gcc
+    slack
+    # obsidian
+    insomnia
+    age
+    uv
+    copier # Copier project-template renderer (nixodoo-copier-template etc.)
+    icloudpd
+    digikam
+    nodejs
+    python3 # bare interpreter + stdlib on PATH for tools that call `python3` (use uv/uvx for PyPI pkgs)
+    python3Packages.nwdiag # nwdiag/rackdiag/packetdiag — draw network diagrams from text
+    aichat # terminal LLM chat client; configured for the PGX vLLM endpoint (see ~/.config/aichat/config.yaml)
+    grim
+    slurp
+    btop
+    linuxPackages.cpupower
+    pkgsUnstable.supabase-cli
+    entire # AI-session recorder wired into kaertech-odoo-16 hooks (nixpkgs version)
+    codexWithMcpTokens
+    claudeWithGitHub
+    ghWithToken
+    gdfuseWithPort
+    #kb.packages.${pkgs.stdenv.hostPlatform.system}.default
+  ];
 
   programs.mpv = {
     enable = true;
@@ -781,20 +768,6 @@ in {
         dpi-aware = "yes";
       };
     };
-  };
-
-  # Flameshot launcher for the GNOME custom shortcut (Shift+Alt+P, see dconf.nix).
-  # GNOME's media-keys spawns the command without a shell, so the pipe below needs
-  # its own script. `--raw | wl-copy` is the Wayland-friendly clipboard path;
-  # flameshot's built-in copy is unreliable on GNOME/Wayland. Managed declaratively
-  # so it can't go missing (the old hand-placed ~/configfiles path did).
-  home.file."configfiles/flameshot-launch.sh" = {
-    executable = true;
-    text = ''
-      #!/usr/bin/env bash
-      # Use Wayland-friendly clipboard path for flameshot.
-      ${pkgs.flameshot}/bin/flameshot gui --raw | ${pkgs.wl-clipboard}/bin/wl-copy
-    '';
   };
 
   home.stateVersion = stateVersion;

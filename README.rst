@@ -52,5 +52,4 @@
  # - The option definition 'sound' in 'gram-configuration.nix' no longer has any affect; please remove it;
  # The option was heavily overloaded and can be removed from most configurations.
 
- # we need launchtool.sh - for starting emacs - it is in dconf.nix - hotkeys for starting emacs using the launchtool.sh
  git clone https://github.com/iledarn/configfiles.git
