@@ -14,7 +14,7 @@
 
     input type:keyboard {
       xkb_layout us,ru
-      xkb_options lv4:ralt_switch,ctrl:nocaps,grp:shifts_toggle
+      xkb_options ctrl:nocaps,grp:shifts_toggle
     }
     input type:touchpad {
       tap enabled
@@ -24,6 +24,7 @@
     exec mako
     # Secret Service provider (Settings > Secret Service Integration).
     exec keepassxc --minimized
+    assign [app_id="^org\.keepassxc\.KeePassXC$"] workspace number 9
     exec ${pkgs.swayidle}/bin/swayidle -w timeout 300 '${pkgs.swaylock}/bin/swaylock -f -c 241f31' before-sleep '${pkgs.swaylock}/bin/swaylock -f -c 241f31' lock '${pkgs.swaylock}/bin/swaylock -f -c 241f31'
 
     bindsym $mod+Return exec foot
