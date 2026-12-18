@@ -76,6 +76,7 @@
           };
           modules = [
             ./common-configuration.nix
+            ./wireguard.nix
             nix-flatpak.nixosModules.nix-flatpak
             homeManagerInput.nixosModules.home-manager
             inputs.sops-nix.nixosModules.sops
