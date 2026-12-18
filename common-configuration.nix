@@ -258,6 +258,7 @@
     extraGroups = ["networkmanager" "wheel" "docker"];
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKhxNwOPv2XsxKzlY9WAwjxLaraFxu83Aam87ZOiFDWZ iledarnp@gmail.com"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGITCpiGNem0NLwVYWl4X20noTFYfwUpMqrKBw/wzqCO ildar@swift"
     ];
   };
 
