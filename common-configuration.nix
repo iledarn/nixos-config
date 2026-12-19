@@ -14,7 +14,8 @@
       # Include the results of the hardware scan.
       ./hosts/${hostname}/hardware-configuration.nix
     ]
-    ++ lib.optional (hostname == "swift") ./hosts/swift/sway.nix;
+    ++ lib.optional (hostname == "swift") ./hosts/swift/sway.nix
+    ++ lib.optional (hostname == "swift") ./hosts/swift/wireguard.nix;
 
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
