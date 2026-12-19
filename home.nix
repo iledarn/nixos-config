@@ -544,6 +544,14 @@ in {
       ControlPath = "~/.ssh/master-%r@%n:%p";
       ControlPersist = "no";
     };
+    # The other laptop, reached through the wg-home VPN. It accepts the
+    # GitHub key; IdentitiesOnly stops ssh offering every default key first.
+    lat5531 = {
+      HostName = "192.168.31.156";
+      User = username;
+      IdentityFile = "/home/${username}/.ssh/id_ed25519_github";
+      IdentitiesOnly = true;
+    };
     odoo-16-prod = {
       HostName = "46.137.245.154";
       User = "ubuntu";
