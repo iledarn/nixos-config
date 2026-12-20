@@ -46,6 +46,9 @@
 
     exec ${pkgs.dbus}/bin/dbus-update-activation-environment --systemd WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
     exec mako
+    # polkit authentication agent: without one, polkit can't prompt, and
+    # KeePassXC Quick Unlock (password via polkit) has nothing to ask.
+    exec ${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1
     # Secret Service provider (Settings > Secret Service Integration).
     exec keepassxc --minimized
     assign [app_id="^org\.keepassxc\.KeePassXC$"] workspace number 9

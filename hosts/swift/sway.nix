@@ -36,6 +36,8 @@
   # (AddKeysToAgent in sway-home.nix).
   programs.ssh.startAgent = true;
   security.polkit.enable = true;
+  # No fprintd: libfprint's egis0570 driver reads the EgisTec 1c7a:0570 but
+  # finds no minutiae in its images, so enrollment never completes.
   nix.settings = {
     max-jobs = 1;
     cores = 2;
