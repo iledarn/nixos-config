@@ -74,8 +74,10 @@
     client_secret=""
     refresh_token=""
     if [ -r "$configfile" ] && [ -r "$statefile" ]; then
-      client_id=$(${pkgs.gnugrep}/bin/grep -oP '^client_id=\K.*' "$configfile" || true)
-      client_secret=$(${pkgs.gnugrep}/bin/grep -oP '^client_secret=\K.*' "$configfile" || true)
+      # Matches both the old key=value config and the TOML one (>= 0.9), where
+      # the value is quoted and indented under [auth].
+      client_id=$(${pkgs.gnugrep}/bin/grep -m1 -oP '^\s*client_id\s*=\s*"?\K[^"]*' "$configfile" || true)
+      client_secret=$(${pkgs.gnugrep}/bin/grep -m1 -oP '^\s*client_secret\s*=\s*"?\K[^"]*' "$configfile" || true)
       refresh_token=$(${pkgs.gnugrep}/bin/grep -oP '^refresh_token=\K.*' "$statefile" || true)
     fi
 
@@ -145,8 +147,31 @@
     # characters that are significant to sed.
     tmp=$(${pkgs.coreutils}/bin/mktemp "$configdir/.config.XXXXXX")
     ${pkgs.coreutils}/bin/chmod 0600 "$tmp"
-    ${pkgs.gnugrep}/bin/grep -v -E '^(client_id|client_secret)=' "$configfile" > "$tmp" || true
-    ${pkgs.gnugrep}/bin/grep -E '^(client_id|client_secret)=' "$credentials" >> "$tmp"
+    if ${pkgs.gnugrep}/bin/grep -q '^config_version' "$configfile"; then
+      # google-drive-ocamlfuse >= 0.9 migrates the config to TOML (keeping the
+      # old file as config.bak) with the credentials under [auth]. Appending
+      # key=value lines there is a TOML parse error, so drop every
+      # client_id/client_secret line and write quoted ones right after [auth].
+      ${pkgs.gawk}/bin/awk -v creds="$credentials" '
+        BEGIN {
+          while ((getline line < creds) > 0) {
+            if (line ~ /^client_(id|secret)=/) {
+              k = substr(line, 1, index(line, "=") - 1)
+              v = substr(line, index(line, "=") + 1)
+              gsub(/\\/, "\\\\", v); gsub(/"/, "\\\"", v)
+              auth = auth "  " k " = \"" v "\"\n"
+            }
+          }
+        }
+        /^[ \t]*client_(id|secret)[ \t]*=/ { next }
+        { print }
+        /^\[auth\][ \t]*$/ { printf "%s", auth; done = 1 }
+        END { if (!done) printf "\n[auth]\n%s", auth }
+      ' "$configfile" > "$tmp"
+    else
+      ${pkgs.gnugrep}/bin/grep -v -E '^(client_id|client_secret)=' "$configfile" > "$tmp" || true
+      ${pkgs.gnugrep}/bin/grep -E '^(client_id|client_secret)=' "$credentials" >> "$tmp"
+    fi
     ${pkgs.coreutils}/bin/mv -f "$tmp" "$configfile"
   '';
 in {
@@ -311,7 +336,9 @@ in {
       };
 
       Service = {
-        Type = "forking";
+        # google-drive-ocamlfuse >= 0.9 no longer daemonizes: it stays in the
+        # foreground running the FUSE loop, so "forking" hit the start timeout.
+        Type = "simple";
         # First clear any stale FUSE endpoint left by an unclean previous exit
         # ("Transport endpoint is not connected"); the leading "-" ignores the
         # error when nothing is mounted. Then (re)create the mountpoint, because
@@ -324,11 +351,13 @@ in {
           # The package binary in /nix/store is not setuid. NixOS exposes the
           # privileged helper through /run/wrappers, which lets the mount owner
           # detach a dead FUSE endpoint. -z also handles a wedged filesystem.
-          "-/run/wrappers/bin/fusermount -uz %h/GoogleDrive"
+          # fusermount3: newer NixOS no longer installs the plain fusermount
+          # wrapper; fusermount3 exists on both old and new releases.
+          "-/run/wrappers/bin/fusermount3 -uz %h/GoogleDrive"
           "${pkgs.coreutils}/bin/mkdir -p %h/GoogleDrive"
         ];
         ExecStart = "${pkgs.google-drive-ocamlfuse}/bin/google-drive-ocamlfuse %h/GoogleDrive";
-        ExecStop = "-/run/wrappers/bin/fusermount -uz %h/GoogleDrive";
+        ExecStop = "-/run/wrappers/bin/fusermount3 -uz %h/GoogleDrive";
         # Detaching a FUSE mount does not guarantee that a wedged daemon will
         # exit. Bound shutdown and kill every process left in the unit cgroup.
         KillMode = "control-group";
