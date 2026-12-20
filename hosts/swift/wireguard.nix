@@ -37,6 +37,12 @@ in {
         # "~" makes the tunnel's resolver the default DNS route while it is up.
         # The ~kepi / ~odoo.local split DNS in services.resolved still applies.
         dns-search = "~;";
+        # lat5531 sits on the office LAN, 192.168.31.0/24, which is also a common
+        # home-router subnet. When the local Wi-Fi uses it too, its connected /24
+        # wins over the full-tunnel default (that lives in NM's own table), so
+        # pin the host as a /32 in the main table. Longest prefix beats the /24.
+        route1 = "192.168.31.156/32";
+        route1_options = "table=254";
       };
       ipv6 = {
         method = "manual";
