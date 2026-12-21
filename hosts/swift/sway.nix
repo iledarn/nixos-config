@@ -15,6 +15,7 @@
       swaybg
       grim
       slurp
+      satty
       wl-clipboard
       thunar
       mako

@@ -95,8 +95,11 @@
     bindsym $mod+Tab focus next
     bindsym $mod+Shift+Tab focus prev
 
-    # Screenshot selection copied directly to clipboard, without Flameshot.
-    bindsym --to-code Mod1+Shift+p exec grim -g "$(slurp)" - | wl-copy
+    # Screenshot a selection and annotate it in Satty: Enter copies and closes,
+    # Ctrl+S saves to ~/Pictures, Esc discards. wl-copy keeps the image on the
+    # clipboard after Satty's window is gone.
+    bindsym --to-code Mod1+Shift+p exec grim -g "$(slurp)" - | satty --filename - --copy-command wl-copy --early-exit copy --actions-on-enter save-to-clipboard --actions-on-escape exit --output-filename ~/Pictures/screenshot-%Y%m%d-%H%M%S.png
+    for_window [app_id="com.gabm.satty"] floating enable
     bindsym Print exec grim - | wl-copy
     bindsym --locked XF86AudioRaiseVolume exec wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+
     bindsym --locked XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
