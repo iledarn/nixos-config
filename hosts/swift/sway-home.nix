@@ -29,6 +29,14 @@
       };
   };
   programs.ssh.settings."*".AddKeysToAgent = lib.mkForce "yes";
+  # graphical-session.target refuses manual start; a target that BindsTo it
+  # is the standard way for a compositor to activate it.
+  systemd.user.targets.sway-session.Unit = {
+    Description = "Sway compositor session";
+    BindsTo = ["graphical-session.target"];
+    Wants = ["graphical-session-pre.target"];
+    After = ["graphical-session-pre.target"];
+  };
   xdg.configFile."sway/config".text = ''
     set $mod Mod4
     font pango:monospace 10
@@ -44,7 +52,11 @@
       tap enabled
     }
 
-    exec ${pkgs.dbus}/bin/dbus-update-activation-environment --systemd WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
+    # Hand the session's env to systemd, then bring up graphical-session.target:
+    # xdg-desktop-portal is Requisite= on it, and without the portal Flatpak
+    # apps (Telegram) can't open links or file pickers. Stopping first drops a
+    # stale target left over from a previous Sway login.
+    exec "systemctl --user stop sway-session.target; ${pkgs.dbus}/bin/dbus-update-activation-environment --systemd WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE && systemctl --user start sway-session.target"
     exec mako
     # polkit authentication agent: without one, polkit can't prompt, and
     # KeePassXC Quick Unlock (password via polkit) has nothing to ask.
