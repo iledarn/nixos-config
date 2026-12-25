@@ -284,9 +284,21 @@ in {
   programs.zen-browser = {
     enable = true;
     setAsDefaultBrowser = true;
+    # KeePassXC-Browser talks to keepassxc-proxy through this manifest. The Zen
+    # wrapper re-links it into ~/.mozilla/native-messaging-hosts on every
+    # launch, so it follows KeePassXC updates. KeePassXC's own "Firefox"
+    # checkbox must stay on all the same: saving its settings deletes the
+    # manifest of every unticked browser, this link included.
+    nativeMessagingHosts = [pkgs.keepassxc];
     policies = {
       PasswordManagerEnabled = false;
       OfferToSaveLogins = false;
+      ExtensionSettings = {
+        "keepassxc-browser@keepassxc.org" = {
+          installation_mode = "force_installed";
+          install_url = "https://addons.mozilla.org/firefox/downloads/latest/keepassxc-browser/latest.xpi";
+        };
+      };
     };
   };
 
