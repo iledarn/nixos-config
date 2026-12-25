@@ -37,13 +37,17 @@
     Wants = ["graphical-session-pre.target"];
     After = ["graphical-session-pre.target"];
   };
-  # Left click on a Claude notification: run its "View" action and bring the
-  # window forward. Electron ignores the xdg-activation token mako sends with
-  # the action, so Sway never focuses Claude by itself.
-  xdg.configFile."mako/config".text = ''
-    [app-name=Claude]
-    on-button-left=exec makoctl invoke -n "$id" default; makoctl dismiss -n "$id"; swaymsg '[app_id="com.anthropic.Claude"] focus'
-  '';
+  # Left click on a Claude or Telegram notification: run its default action
+  # and bring the window forward. Both get the xdg-activation token mako sends
+  # with the action but don't use it, so Sway only marks them urgent.
+  xdg.configFile."mako/config".text = let
+    clickFocuses = appName: appId: ''
+      [app-name="${appName}"]
+      on-button-left=exec makoctl invoke -n "$id" default; makoctl dismiss -n "$id"; swaymsg '[app_id="${appId}"] focus'
+    '';
+  in
+    clickFocuses "Claude" "com.anthropic.Claude"
+    + clickFocuses "Telegram Desktop" "org.telegram.desktop";
   xdg.configFile."sway/config".text = ''
     set $mod Mod4
     font pango:monospace 10
