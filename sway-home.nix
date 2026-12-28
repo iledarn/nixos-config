@@ -47,7 +47,14 @@
     '';
   in
     clickFocuses "Claude" "com.anthropic.Claude"
-    + clickFocuses "Telegram Desktop" "org.telegram.desktop";
+    + clickFocuses "Telegram Desktop" "org.telegram.desktop"
+    # "Copied to clipboard." after a screenshot: nothing to click, so it leaves
+    # by itself after 1.5 s. Everything else stays until dismissed.
+    + ''
+      [app-name="satty"]
+      default-timeout=1500
+      ignore-timeout=1
+    '';
   # Status bar: i3status-rs rather than i3status for the keyboard layout block,
   # which listens to Sway's input events and updates the moment the layout
   # switches (Shift+Shift) instead of on the next poll.
