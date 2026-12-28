@@ -3,11 +3,42 @@
   lib,
   kb,
   ...
-}: {
+}: let
+  # Web apps in a Chrome window of their own (no tabs, no address bar), each on
+  # its workspace and started with Sway, so their notifications come from login
+  # on. appId is what Chrome derives from the URL; host is what it writes into
+  # the text of a notification from that site.
+  webApps = {
+    teams = {
+      name = "Teams";
+      url = "https://teams.cloud.microsoft/";
+      host = "teams.cloud.microsoft";
+      appId = "chrome-teams.cloud.microsoft__-Default";
+      workspace = 4;
+    };
+    outlook = {
+      name = "Outlook";
+      url = "https://outlook.cloud.microsoft/mail/";
+      host = "outlook.cloud.microsoft";
+      appId = "chrome-outlook.cloud.microsoft__mail_-Default";
+      workspace = 8;
+    };
+  };
+  forEachWebApp = f: lib.concatMapStrings f (lib.attrValues webApps);
+in {
   home.packages = [
     pkgs.obs-studio
     kb.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
+
+  xdg.desktopEntries =
+    lib.mapAttrs (_: app: {
+      inherit (app) name;
+      exec = "google-chrome-stable --app=${app.url}";
+      icon = "google-chrome";
+      settings.StartupWMClass = app.appId;
+    })
+    webApps;
 
   sops.secrets.kb_odoo_api_key.sopsFile = ../../sops/lat5531.yaml;
 
@@ -16,6 +47,10 @@
     # lat5531 only. Xwayland stays on here, so X11 apps get DISPLAY too.
     exec ${pkgs.dbus}/bin/dbus-update-activation-environment --systemd DISPLAY
     bindsym --locked XF86AudioMicMute exec ${pkgs.swayosd}/bin/swayosd-client --input-volume mute-toggle
+    ${forEachWebApp (app: ''
+      assign [app_id="^${lib.escapeRegex app.appId}$"] workspace number ${toString app.workspace}
+      exec google-chrome-stable --app=${app.url}
+    '')}
   '';
 
   # Laptop screen alone, or only the external one when plugged in (as GNOME had it).
@@ -35,11 +70,20 @@
     }
   '';
 
-  # Bigger notifications. mkBefore: mako's global options have to come before
-  # the first [criteria] section, and sway-home.nix only has sections.
-  xdg.configFile."mako/config".text = lib.mkBefore ''
-    font=sans 12
-    width=420
-    height=200
-  '';
+  xdg.configFile."mako/config".text = lib.mkMerge [
+    # Bigger notifications. mkBefore: mako's global options have to come before
+    # the first [criteria] section.
+    (lib.mkBefore ''
+      font=sans 12
+      width=420
+      height=200
+    '')
+    # A click goes to the web app's window, as for Claude and Telegram in
+    # sway-home.nix. Chrome signs every notification "Google Chrome", so the
+    # site's host in the text tells the apps apart.
+    (forEachWebApp (app: ''
+      [app-name="Google Chrome" body~="${app.host}"]
+      on-button-left=exec makoctl invoke -n "$id" default; makoctl dismiss -n "$id"; swaymsg '[app_id="${app.appId}"] focus'
+    ''))
+  ];
 }
