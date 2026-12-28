@@ -18,6 +18,18 @@
   services.gvfs.enable = true; # trash and removable drives in Thunar
   fonts.packages = [pkgs.adwaita-fonts];
 
+  # Passwords live in KeePassXC only: Chrome and Brave get its extension and may
+  # not save logins themselves (Zen has the same in home.nix). programs.chromium
+  # only writes their policies, it installs no browser. The native messaging
+  # manifest lets the extension in Chrome reach KeePassXC; under /etc,
+  # KeePassXC's own settings page can't delete it.
+  programs.chromium = {
+    enable = true;
+    extensions = ["oboonakemofpalcgghocfoadofidjkkk"]; # KeePassXC-Browser
+    extraOpts.PasswordManagerEnabled = false;
+  };
+  environment.etc."opt/chrome/native-messaging-hosts/org.keepassxc.keepassxc_browser.json".source = "${pkgs.keepassxc}/etc/chromium/native-messaging-hosts/org.keepassxc.keepassxc_browser.json";
+
   # Native MySQL for local KMS (Kaertech Monitoring System) dev — the non-Docker
   # restore target used by the nixkms Django envs. NO credentials live here.
   # Admin is `root@localhost`, which MySQL
