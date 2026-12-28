@@ -19,7 +19,6 @@
       wl-clipboard
       thunar
       mako
-      i3status
       brightnessctl
       libnotify
     ];
