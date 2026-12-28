@@ -13,6 +13,7 @@
   imports = [
     # Include the results of the hardware scan.
     ./hosts/${hostname}/hardware-configuration.nix
+    ./sway.nix
   ];
 
   # kb's Claude Code plugin at a username-independent path, so the shared
@@ -267,25 +268,29 @@
 
   # List packages installed in system profile. To search, run:
   # $ nix search wget
-  environment.systemPackages = with pkgs; [
-    vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
-    gnome-tweaks
-    adwaita-icon-theme
-    gnomeExtensions.appindicator
-    wget
-    unzip
-    nmap
-    openssl
-    nettools # netstat, ifconfig, route, arp (ss/ip from iproute2 are the modern equivalents)
-    dnsutils # dig, nslookup, host, nsupdate (BIND tools)
-    # System profile, not Home Manager: polkit reads action files only from here, and
-    # KeePassXC 2.8 Quick Unlock needs its org.keepassxc.KeePassXC.unlockDatabase action.
-    keepassxc
-    # Zen (same build as Home Manager's, policies included) also goes in the system
-    # profile: Claude Desktop 5.x narrows PATH to system dirs, and gio skips desktop
-    # entries whose Exec isn't on PATH, so its links fell back to GNOME Web.
-    config.home-manager.users.${username}.programs.zen-browser.finalPackage
-  ];
+  environment.systemPackages = with pkgs;
+    [
+      vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
+      adwaita-icon-theme
+      wget
+      unzip
+      nmap
+      openssl
+      nettools # netstat, ifconfig, route, arp (ss/ip from iproute2 are the modern equivalents)
+      dnsutils # dig, nslookup, host, nsupdate (BIND tools)
+      # System profile, not Home Manager: polkit reads action files only from here, and
+      # KeePassXC 2.8 Quick Unlock needs its org.keepassxc.KeePassXC.unlockDatabase action.
+      keepassxc
+      # Zen (same build as Home Manager's, policies included) also goes in the system
+      # profile: Claude Desktop 5.x narrows PATH to system dirs, and gio skips desktop
+      # entries whose Exec isn't on PATH, so its links fell back to GNOME Web.
+      config.home-manager.users.${username}.programs.zen-browser.finalPackage
+    ]
+    # GNOME-only tools; gnome-tweaks pulls in gnome-shell, so the sway entry (sway.nix) leaves them out.
+    ++ lib.optionals config.services.desktopManager.gnome.enable [
+      gnome-tweaks
+      gnomeExtensions.appindicator
+    ];
 
   # Point non-nixpkgs interpreters (uv/python-build-standalone, used by uvx-launched
   # MCP servers, etc.) at the system CA bundle. Their compiled-in default cafile path
