@@ -23,7 +23,20 @@
     # Force the classic renderer (no alternate screen buffer) so the conversation
     # stays in the terminal's native scrollback and tmux copy-mode scrolling works.
     export CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN=1
-    exec ${claudeCodeNix.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/claude --mcp-config "$HOME/.config/claude/mcp.json" "$@"
+    claude=${claudeCodeNix.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/claude
+    # Subcommands must stay the first argument, and --desktop refuses --mcp-config.
+    case "''${1-}" in
+      accept-program|agents|attach|auth|auto-mode|doctor|gateway|import|install|logs|mcp|plugin|plugins|purge|respawn|rm|setup-token|stop|kill|ultrareview|update|upgrade)
+        exec "$claude" "$@" ;;
+    esac
+    for arg in "$@"; do
+      case "$arg" in
+        --desktop) exec "$claude" "$@" ;;
+        --) break ;;
+      esac
+    done
+    # The "=" matters: with a space the option takes the words after it as config files too.
+    exec "$claude" --mcp-config="$HOME/.config/claude/mcp.json" "$@"
   '';
   # Wrapper to expose GitHub token for gh CLI
   ghWithToken = pkgs.writeShellScriptBin "gh" ''
