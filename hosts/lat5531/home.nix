@@ -78,11 +78,16 @@ in {
       width=420
       height=200
     '')
-    # A click goes to the web app's window, as for Claude and Telegram in
-    # sway-home.nix. Chrome signs every notification "Google Chrome", so the
-    # site's host in the text tells the apps apart.
+    # A click opens the chat or mail in the web app's window, as for Claude and
+    # Telegram in sway-home.nix. Chrome signs every notification "Google Chrome",
+    # so the site's host in the text tells the apps apart. They stay until
+    # clicked: Chrome's timeout is ignored here, and Teams itself is kept from
+    # closing them by keep-ms-notifications.user.js in Tampermonkey
+    # (~/agent-notes/scripts/tampermonkey_userscripts).
     (forEachWebApp (app: ''
       [app-name="Google Chrome" body~="${app.host}"]
+      default-timeout=0
+      ignore-timeout=1
       on-button-left=exec makoctl invoke -n "$id" default; makoctl dismiss -n "$id"; swaymsg '[app_id="${app.appId}"] focus'
     ''))
   ];

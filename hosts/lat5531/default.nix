@@ -25,7 +25,10 @@
   # KeePassXC's own settings page can't delete it.
   programs.chromium = {
     enable = true;
-    extensions = ["oboonakemofpalcgghocfoadofidjkkk"]; # KeePassXC-Browser
+    extensions = [
+      "oboonakemofpalcgghocfoadofidjkkk" # KeePassXC-Browser
+      "dhdgffkkebhmkfjojejmpbldmpobfkfo" # Tampermonkey, for Teams notifications (home.nix)
+    ];
     extraOpts.PasswordManagerEnabled = false;
   };
   environment.etc."opt/chrome/native-messaging-hosts/org.keepassxc.keepassxc_browser.json".source = "${pkgs.keepassxc}/etc/chromium/native-messaging-hosts/org.keepassxc.keepassxc_browser.json";
