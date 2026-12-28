@@ -54,6 +54,10 @@
       [app-name="satty"]
       default-timeout=1500
       ignore-timeout=1
+      # Super+N, for calls and screen recordings: nothing is drawn, and what
+      # came in meanwhile shows up when the mode is switched off.
+      [mode=do-not-disturb]
+      invisible=1
     '';
   # Status bar: i3status-rs rather than i3status for the keyboard layout block,
   # which listens to Sway's input events and updates the moment the layout
@@ -63,6 +67,15 @@
     theme = "plain"
     [icons]
     icons = "none"
+
+    # Shown only while do-not-disturb is on; Super+N sends the signal.
+    [[block]]
+    block = "custom"
+    command = "${pkgs.mako}/bin/makoctl mode | grep -qx do-not-disturb && echo '{\"text\":\"DND\",\"state\":\"Warning\"}' || echo '{\"text\":\"\"}'"
+    json = true
+    hide_when_empty = true
+    interval = "once"
+    signal = 4
 
     [[block]]
     block = "keyboard_layout"
@@ -170,6 +183,8 @@
     bindsym --to-code $mod+Shift+r reload
     # Power menu: swaynag ships with sway; Esc or the x closes it.
     bindsym --to-code $mod+Shift+e exec swaynag -t warning -m 'Power' -B 'Power off' 'systemctl poweroff' -B 'Reboot' 'systemctl reboot' -B 'Exit Sway' 'swaymsg exit'
+    # Do not disturb on/off; the bar shows DND while it is on.
+    bindsym --to-code $mod+n exec "${pkgs.mako}/bin/makoctl mode -t do-not-disturb; pkill -RTMIN+4 i3status-rs"
     bindsym --to-code $mod+l exec swaylock -f -c 241f31
     bindsym $mod+Left focus left
     bindsym $mod+Right focus right
