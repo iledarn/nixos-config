@@ -151,7 +151,9 @@
     # swayrd records window focus order for the swayr window switcher
     # (Super+Space); its menu is wofi by default.
     exec ${pkgs.swayr}/bin/swayrd
-    exec ${pkgs.kanshi}/bin/kanshi
+    # exec_always: a config reload resets every output to its defaults, and only
+    # a fresh kanshi puts the profile (scale, which screens are on) back.
+    exec_always "pkill -x kanshi; sleep 0.5; exec ${pkgs.kanshi}/bin/kanshi"
 
     bindsym $mod+Return exec foot
     bindsym --to-code $mod+d exec wofi --show drun
