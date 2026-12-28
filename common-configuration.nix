@@ -4,18 +4,18 @@
 {
   config,
   pkgs,
-  lib,
   hostname,
   username,
+  stateVersion,
   ...
 }: {
-  imports =
-    [
-      # Include the results of the hardware scan.
-      ./hosts/${hostname}/hardware-configuration.nix
-    ]
-    ++ lib.optional (hostname == "swift") ./hosts/swift/sway.nix
-    ++ lib.optional (hostname == "swift") ./hosts/swift/wireguard.nix;
+  imports = [
+    # Include the results of the hardware scan.
+    ./hosts/${hostname}/hardware-configuration.nix
+    # Everything only this machine needs.
+    ./hosts/${hostname}
+    ./sway.nix
+  ];
 
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
@@ -23,8 +23,6 @@
 
   # boot.initrd.luks.devices."luks-4608edec-17fe-4266-acd3-ea1acb4a1a60".device = "/dev/disk/by-uuid/4608edec-17fe-4266-acd3-ea1acb4a1a60";
   networking.hostName = hostname; # Define your hostname.
-  networking.extraHosts = ''
-  '';
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
 
   # Configure network proxy if necessary
@@ -72,18 +70,8 @@
     LC_TIME = "fil_PH";
   };
 
-  # Enable the X11 windowing system.
-  services.xserver.enable = hostname != "swift";
-
-  # Enable the GNOME Desktop Environment.
-  services.displayManager.gdm.enable = hostname != "swift";
-  services.desktopManager.gnome.enable = hostname != "swift";
-
-  services.udev.packages = lib.optionals (hostname != "swift") [pkgs.gnome-settings-daemon];
-
   # Never sleep, so Claude Desktop Remote Control stays reachable: closing the
-  # lid only locks the screen, and suspend/hibernate are refused outright
-  # (this also covers the GDM greeter's own idle suspend).
+  # lid only locks the screen, and suspend/hibernate are refused outright.
   services.logind.settings.Login = {
     HandleLidSwitch = "lock";
     HandleLidSwitchExternalPower = "lock";
@@ -111,12 +99,9 @@
     };
   };
 
-  xdg.portal = {
-    enable = true;
-    extraPortals = lib.optionals (hostname != "swift") [pkgs.xdg-desktop-portal-gnome];
-  };
+  xdg.portal.enable = true;
 
-  # Configure keymap in X11
+  # Keymap for the console and X11; Sway sets its own in sway-home.nix.
   services.xserver = {
     xkb.layout = "us,ru";
     xkb.variant = "";
@@ -130,8 +115,8 @@
   #
   # This is done with a udev hwdb keycode remap rather than keyd on purpose:
   # keyd grabs the device and re-emits through a virtual keyboard, which stops
-  # GNOME's xkb options (notably grp:shifts_toggle layout switching) from
-  # applying. hwdb rewrites the keycodes in place on the real device, so GNOME
+  # the compositor's xkb options (notably grp:shifts_toggle layout switching) from
+  # applying. hwdb rewrites the keycodes in place on the real device, so Sway
   # still sees the K580 with all xkb options intact. The match is bus 0003 (USB
   # receiver) only, so the Bluetooth connection is untouched. Standard HID
   # scancodes: 0x700e2 = Left Alt, 0x700e3 = Left GUI/Super.
@@ -181,12 +166,9 @@
   users.users.${username} = {
     isNormalUser = true;
     description = username;
-    extraGroups = ["networkmanager" "wheel"]; # docker dropped with virtualisation.docker
+    extraGroups = ["networkmanager" "wheel"];
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKhxNwOPv2XsxKzlY9WAwjxLaraFxu83Aam87ZOiFDWZ iledarnp@gmail.com"
-    ];
-    packages = with pkgs; [
-      firefox
     ];
   };
 
@@ -195,24 +177,22 @@
 
   # List packages installed in system profile. To search, run:
   # $ nix search wget
-  environment.systemPackages = with pkgs;
-    [
-      adwaita-icon-theme
-      wget
-      unzip
-      nmap
-      openssl
-      nettools # netstat, ifconfig, route, arp (ss/ip from iproute2 are the modern equivalents)
-      dnsutils # dig, nslookup, host, nsupdate (BIND tools)
-      # System profile, not Home Manager: polkit reads action files only from here, and
-      # KeePassXC 2.8 Quick Unlock needs its org.keepassxc.KeePassXC.unlockDatabase action.
-      keepassxc
-      # Zen (same build as Home Manager's, policies included) also goes in the system
-      # profile: Claude Desktop 5.x narrows PATH to system dirs, and gio skips desktop
-      # entries whose Exec isn't on PATH, so its links fell back to GNOME Web.
-      config.home-manager.users.${username}.programs.zen-browser.finalPackage
-    ]
-    ++ lib.optionals (hostname != "swift") [gnome-tweaks gnomeExtensions.appindicator];
+  environment.systemPackages = with pkgs; [
+    adwaita-icon-theme
+    wget
+    unzip
+    nmap
+    openssl
+    nettools # netstat, ifconfig, route, arp (ss/ip from iproute2 are the modern equivalents)
+    dnsutils # dig, nslookup, host, nsupdate (BIND tools)
+    # System profile, not Home Manager: polkit reads action files only from here, and
+    # KeePassXC 2.8 Quick Unlock needs its org.keepassxc.KeePassXC.unlockDatabase action.
+    keepassxc
+    # Zen (same build as Home Manager's, policies included) also goes in the system
+    # profile: Claude Desktop 5.x narrows PATH to system dirs, and gio skips desktop
+    # entries whose Exec isn't on PATH, so its links fell back to GNOME Web.
+    config.home-manager.users.${username}.programs.zen-browser.finalPackage
+  ];
 
   # Point non-nixpkgs interpreters (uv/python-build-standalone, used by uvx-launched
   # MCP servers, etc.) at the system CA bundle. Their compiled-in default cafile path
@@ -298,8 +278,7 @@
   boot.kernel.sysctl."vm.swappiness" = 180;
 
   # Disk swapfile as an OOM backstop for runaway Odoo/DB restores. Lives on the
-  # ext4 root, which on swift is NOT encrypted (no LUKS), so swapped-out
-  # memory (secrets included) lands on disk in the clear.
+  # LUKS-encrypted ext4 root, so it inherits full-disk encryption.
   swapDevices = [
     {
       device = "/swapfile";
@@ -318,5 +297,5 @@
   # this value at the release version of the first install of this system.
   # Before changing this value read the documentation for this option
   # (e.g. man configuration.nix or on https://nixos.org/nixos/options.html).
-  system.stateVersion = "26.11"; # Did you read the comment?
+  system.stateVersion = stateVersion; # set per host in flake.nix
 }

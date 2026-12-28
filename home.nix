@@ -186,13 +186,13 @@ in {
     };
   };
 
-  imports =
-    [
-      ./neovim.nix
-      sops-nix.homeManagerModules.sops
-      zen-browser.homeModules.default
-    ]
-    ++ lib.optional (hostname == "swift") ./hosts/swift/sway-home.nix;
+  imports = [
+    ./neovim.nix
+    ./sway-home.nix
+    ./hosts/${hostname}/home.nix
+    sops-nix.homeManagerModules.sops
+    zen-browser.homeModules.default
+  ];
 
   home.packages = with pkgs; [
     nerd-fonts.hack
@@ -202,17 +202,14 @@ in {
     tmux
     htop
     ncdu
-    bleachbit
     git
     jq
     yq
     fzf
-    enlightenment.terminology
     wl-clipboard
     docker-compose
     gnupg
     sops
-    mc
     libreoffice
     feh
     ripgrep
@@ -226,7 +223,6 @@ in {
     openvpn
     awscli2
     s3fs
-    # obs-studio
     kooha # simple GNOME screen recorder (region/window, GIF/MP4, audio); lighter than OBS for quick clips
     nil
     luajitPackages.lua-lsp
@@ -241,18 +237,13 @@ in {
     cmake
     libtool
     gcc
-    slack
-    # obsidian
-    insomnia
     age
     uv
     copier # Copier project-template renderer (nixodoo-copier-template etc.)
-    icloudpd
-    digikam
     nodejs
     python3 # bare interpreter + stdlib on PATH for tools that call `python3` (use uv/uvx for PyPI pkgs)
     python3Packages.nwdiag # nwdiag/rackdiag/packetdiag — draw network diagrams from text
-    aichat # terminal LLM chat client; configured for the PGX vLLM endpoint (see ~/.config/aichat/config.yaml)
+    aichat # terminal LLM chat client
     grim
     slurp
     btop
@@ -263,7 +254,6 @@ in {
     claudeWithGitHub
     ghWithToken
     gdfuseWithPort
-    #kb.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   programs.mpv = {
@@ -310,10 +300,7 @@ in {
       enable = true;
       defaultApplications = {
         # setAsDefaultBrowser also claims these; keep their previous handlers.
-        "text/plain" =
-          if hostname == "swift"
-          then "org.gnome.gedit.desktop"
-          else "org.gnome.TextEditor.desktop";
+        "text/plain" = "org.gnome.gedit.desktop";
         "x-scheme-handler/mailto" = "emacs-mail.desktop";
         # Login callbacks of Claude Desktop and Claude Code.
         "x-scheme-handler/claude" = "com.anthropic.Claude.desktop";
@@ -578,14 +565,6 @@ in {
       ControlMaster = "no";
       ControlPath = "~/.ssh/master-%r@%n:%p";
       ControlPersist = "no";
-    };
-    # The other laptop, reached through the wg-home VPN. It accepts the
-    # GitHub key; IdentitiesOnly stops ssh offering every default key first.
-    lat5531 = {
-      HostName = "192.168.31.156";
-      User = username;
-      IdentityFile = "/home/${username}/.ssh/id_ed25519_github";
-      IdentitiesOnly = true;
     };
     odoo-16-prod = {
       HostName = "46.137.245.154";
