@@ -25,11 +25,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1798421741,
-        "narHash": "sha256-7idGVXhe0jH3JRU57CQBgQXc49Qi+KIjz1UrXQL4lAM=",
+        "lastModified": 1798439646,
+        "narHash": "sha256-KF1tziS5queMXs72P3+fzGWxv3uXvI5N+zepFn5nAos=",
         "owner": "danielbodart",
         "repo": "claude-desktop",
-        "rev": "5739930b93ce7aa2e99aa0cf5eda2b1a84fafcf8",
+        "rev": "c6b72ad38d6961a5f3292823d11fde06db360059",
         "type": "github"
       },
       "original": {
