@@ -780,6 +780,22 @@ in {
       IdentityFile = "/home/${username}/.ssh/id_ed25519";
     };
 
+    # CT 203 on pve2: Odoo 20 production and the web proxy of kaertech.com (INFRA-148, INFRA-149).
+    # New aliases drop the _kepi suffix (Ildar, 2027-01-01); the older ones keep it, skills and scripts name them.
+    odoo20_prod = {
+      HostName = "192.168.20.203";
+      User = "kaertech";
+      ForwardAgent = true;
+      IdentityFile = "/home/${username}/.ssh/id_ed25519";
+    };
+
+    odoo20_prod_root = {
+      HostName = "192.168.20.203";
+      User = "root";
+      ForwardAgent = true;
+      IdentityFile = "/home/${username}/.ssh/id_ed25519";
+    };
+
     odoo16_prod_db_replica_kepi = {
       HostName = "192.168.20.120";
       User = "root";
@@ -789,7 +805,7 @@ in {
 
     # Prod and the odooN test boxes refuse a 7th new ssh connection within 30 s
     # (ufw limit 22/tcp); every ssh call to a host shares one connection instead.
-    "*_kepi *_kepi_root" = {
+    "*_kepi *_kepi_root odoo20_prod odoo20_prod_root" = {
       ControlMaster = "auto";
       ControlPersist = "10m";
     };
