@@ -1,4 +1,4 @@
-kb_odoo_api_key: ENC[AES256_GCM,data:ksU2aVUmbxP0J2fdZzW8ESajRinvzx1EQqMPMs0H2PzPiZ6ZI+YIHA==,iv:VNz8Aly1+tHTl2mrDj5RmleDlQa7reYG6AdYCk12OBU=,tag:SMI1KwSrdFpFkC3wakpjeQ==,type:str]
+kb_odoo_api_key: ENC[AES256_GCM,data:eKKoR3wdl3jb3d6eqeNoHRYk5QNrs8gId6EzKxJHYfH9Lx8qpeZBwh75VWo=,iv:KmCc1vgp1QU/HAIZ/f+oUhA3vJBrsFurikN2CBHQgRw=,tag:ip/kJA+fGysZ2O4OfYWbDg==,type:str]
 wg_kaertech_home_private_key: ENC[AES256_GCM,data:09NTBEZOki/my+UyIbTm3JvsRBzf7luDXOrCVA4fK49H+XX8iAoo2bdRNVU=,iv:43CaU7FOuTcZ13c4wyrvVlHBJwh7XvoqC9PE50Rg0+Y=,tag:z8+q6ADaQ++g2s9clkj/Ng==,type:str]
 sops:
     age:
@@ -47,7 +47,7 @@ sops:
             cMSTTCI5xJiuf9g3oWm2J/2tY2UcEMMbK8j3hbnfHxNIzpO1rqpVGw==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1zjdygxjqnch8n4mp42m3e6le224y8luwkyqjxrwfy2t6rmvkpquse8emep
-    lastmodified: "2026-12-28T02:45:27Z"
-    mac: ENC[AES256_GCM,data:AJK/LCGHaZlWq71RAyRRr+qg2Ha2j+4liqDejMZpvLiDRbJkyinZGHiyh+3rY1XS2zJgAngD8t1wYONc8q8EO7RgSMUTHFmKeLe/SWNtiZ+Uu28SMavqYPtU414tFwjJ2sJ7x18E13ZXJ/dzJhf6/IsFqHk0SpFHqr0pxKqk8Qo=,iv:dSKypAnckoQRrSVYdJdXBr2BRnc2YFZPh5bX0IaG6cU=,tag:49HnAKdPcJbMAHOHS3eAOA==,type:str]
+    lastmodified: "2027-01-02T08:44:15Z"
+    mac: ENC[AES256_GCM,data:7EVDBwdDzmuQbsuqEIgVQQLLAsCaksLNKZxIZwCEzVgu1GjiFeFArpUHxILsCoazR8UvzlKwL1Q55apNkkHEgsEesMDHKUJpQqjgGQjNseQe9INFEkLNlxyrhF28EZRcvASirKVNfeLnlzWVbJsCClpDYlvxqf4h5ovKR8K/32c=,iv:L7vf6YFO0SQdIT3rGaUNujk6w0gmQzXt+oqR4GC0HUw=,tag:zmRLioRrQTPchw4/YPKM1A==,type:str]
     unencrypted_suffix: _unencrypted
     version: 3.13.3
